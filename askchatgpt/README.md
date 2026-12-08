@@ -45,7 +45,7 @@ The bot needs Discord's Message Content intent and these channel permissions:
 - View Channel
 - Read Message History
 - Send Messages
-- Attach Files (for image generation)
+- Attach Files (for image replies)
 
 ## Use
 
@@ -83,7 +83,23 @@ Supported text choices are `gpt-5.6-luna`, `gpt-5.6-terra`, and
 `gpt-5.6-sol`. Image generation is restricted to `gpt-image-2` so its output
 can be validated and uploaded safely.
 
-Image generation remains a separate, rate-limited command:
+Ask for an image in a normal mention. The assistant decides whether to use
+the image tool or answer in text based on your request.
+
+```text
+@Crankbot make an image of a muppet building a robot
+@Crankbot turn this into a muppet
+@Crankbot what is in this photo?
+```
+
+For an edit or a question about an image, paste or upload it, include a direct
+public HTTPS image link, or tag the bot in a reply to the image. The cog accepts
+PNG, JPEG, WebP, and non-animated GIF images, up to four per request, and skips
+Discord attachments over 25 MiB. Direct links with those file extensions and
+Discord image embeds are supported. Mention requests use the chat rate limits
+and can run one image tool call per request.
+
+The separate rate-limited generation command is also available:
 
 ```text
 [p]generateimage a tiny watercolor robot tending a rooftop garden
@@ -95,6 +111,10 @@ When someone tags the bot, the cog sends the question, bounded recent context,
 and relevant identity cards to OpenAI. This can include message text, display
 names, role names, Discord user IDs, and opted-in profile text. The cog does not
 persist those conversation messages as its own history.
+
+OpenAI also receives image URLs from the tagged message and its explicit reply
+target so it can read the images. The cog does not download or store those
+images locally.
 
 The `generateimage` command sends its image prompt to OpenAI. The cog does not
 persist image prompts.
@@ -134,3 +154,6 @@ Before release, manually verify:
    not create a Discord ping.
 10. Authentication, rate-limit, network, and model errors produce short public
     messages without exposing secrets or raw provider responses.
+11. A plain mention asking for an image returns a Discord attachment. Pasting
+    an image or linking a public image works for both edits and text questions.
+12. Replying to a generated image with a new edit request uses that image.
