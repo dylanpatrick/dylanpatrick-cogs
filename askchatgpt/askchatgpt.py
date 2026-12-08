@@ -51,7 +51,6 @@ MAX_PROFILE_CHARS = 300
 MAX_IDENTITIES = 20
 MAX_ROLES_PER_MEMBER = 8
 MAX_OUTPUT_TOKENS = 384
-MAX_IMAGE_PROMPT_CHARS = 2_000
 MAX_IMAGE_BYTES = 25 * 1024 * 1024
 MAX_INPUT_IMAGES = 4
 IMAGE_CONTENT_TYPES = frozenset({"image/png", "image/jpeg", "image/webp", "image/gif"})
@@ -586,53 +585,6 @@ class AskChatGPT(commands.Cog):
                 )
             ),
         )
-
-    @commands.command(name="generateimage")
-    @commands.guild_only()
-    @commands.cooldown(1, 60.0, commands.BucketType.guild)
-    @commands.max_concurrency(1, per=commands.BucketType.default, wait=False)
-    async def generate_image(self, ctx: commands.Context, *, description: str) -> None:
-        """Generate one image from a prompt (rate limited)."""
-
-        description = description.strip()
-        if not description:
-            await self._send(ctx, "Add an image description.")
-            return
-        if len(description) > MAX_IMAGE_PROMPT_CHARS:
-            await self._send(
-                ctx, f"Keep the image prompt under {MAX_IMAGE_PROMPT_CHARS} characters."
-            )
-            return
-
-        api_key = await self._api_key()
-        if api_key is None:
-            await self._send(ctx, "OpenAI is not configured. Ask the bot owner.")
-            return
-
-        try:
-            async with ctx.typing():
-                async with AsyncOpenAI(
-                    api_key=api_key,
-                    timeout=IMAGE_TIMEOUT_SECONDS,
-                    max_retries=0,
-                ) as client:
-                    response = await client.images.generate(
-                        model=await self.config.image_model(),
-                        prompt=description,
-                        size="1024x1024",
-                        output_format="png",
-                        n=1,
-                    )
-
-            item = response.data[0] if response.data else None
-            file = await self._image_file(ctx, ctx.guild, getattr(item, "b64_json", None))
-            if file is not None:
-                await ctx.send(file=file, allowed_mentions=discord.AllowedMentions.none())
-        except asyncio.CancelledError:
-            raise
-        except Exception as error:
-            log.exception("OpenAI image request failed (%s)", type(error).__name__)
-            await self._send(ctx, self._public_error(error))
 
     async def _image_file(
         self, destination: Any, guild: discord.Guild, encoded: Optional[str]

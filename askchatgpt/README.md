@@ -99,12 +99,6 @@ Discord attachments over 25 MiB. Direct links with those file extensions and
 Discord image embeds are supported. Mention requests use the chat rate limits
 and can run one image tool call per request.
 
-The separate rate-limited generation command is also available:
-
-```text
-[p]generateimage a tiny watercolor robot tending a rooftop garden
-```
-
 ## Privacy and retention
 
 When someone tags the bot, the cog sends the question, bounded recent context,
@@ -116,8 +110,7 @@ OpenAI also receives image URLs from the tagged message and its explicit reply
 target so it can read the images. The cog does not download or store those
 images locally.
 
-The `generateimage` command sends its image prompt to OpenAI. The cog does not
-persist image prompts.
+The cog does not persist image prompts.
 
 Optional profiles are stored in Red's configuration until the member clears
 them or their Red data is deleted. OpenAI Responses requests set `store=False`
