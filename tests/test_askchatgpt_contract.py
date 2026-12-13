@@ -40,11 +40,11 @@ class AskChatGPTContractTests(unittest.TestCase):
     def test_current_models_are_safe_defaults(self) -> None:
         self.assertRegex(
             self.source,
-            r'DEFAULT_MODEL\s*=\s*["\']gpt-5\.6-luna["\']',
+            r'DEFAULT_MODEL\s*=\s*["\']gpt-6-luna["\']',
         )
         self.assertRegex(
             self.source,
-            r'DEFAULT_IMAGE_MODEL\s*=\s*["\']gpt-image-2["\']',
+            r'DEFAULT_IMAGE_MODEL\s*=\s*["\']gpt-image-2\.6-flare["\']',
         )
 
     def test_responses_requests_disable_storage_and_request_brevity(self) -> None:

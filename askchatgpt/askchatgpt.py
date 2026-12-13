@@ -37,10 +37,10 @@ from .helpers import (
 
 log = logging.getLogger("red.dylanpatrick.askchatgpt")
 
-DEFAULT_MODEL = "gpt-5.6-luna"
-DEFAULT_IMAGE_MODEL = "gpt-image-2"
-SUPPORTED_TEXT_MODELS = frozenset({"gpt-5.6-luna", "gpt-5.6-terra", "gpt-5.6-sol"})
-SUPPORTED_IMAGE_MODELS = frozenset({"gpt-image-2"})
+DEFAULT_MODEL = "gpt-6-luna"
+DEFAULT_IMAGE_MODEL = "gpt-image-2.6-flare"
+SUPPORTED_TEXT_MODELS = frozenset({"gpt-6-luna", "gpt-5.6-luna", "gpt-5.6-terra", "gpt-5.6-sol"})
+SUPPORTED_IMAGE_MODELS = frozenset({"gpt-image-2.6-flare", "gpt-image-2.5-flare", "gpt-image-2"})
 
 CONTEXT_MESSAGE_LIMIT = 20
 CONTEXT_SCAN_LIMIT = 50
@@ -154,6 +154,14 @@ class AskChatGPT(commands.Cog):
             if configured_image_model not in SUPPORTED_IMAGE_MODELS:
                 await self.config.image_model.set(DEFAULT_IMAGE_MODEL)
             await self.config.schema_version.set(1)
+
+        if schema_version < 2:
+            # Migrate only the previous defaults, preserving other owner choices.
+            if await self.config.model() == "gpt-5.6-luna":
+                await self.config.model.set(DEFAULT_MODEL)
+            if await self.config.image_model() == "gpt-image-2":
+                await self.config.image_model.set(DEFAULT_IMAGE_MODEL)
+            await self.config.schema_version.set(2)
 
         if not await self.config.safety_salt():
             await self.config.safety_salt.set(secrets.token_hex(32))

@@ -75,13 +75,15 @@ Bot owners can inspect or change the selected models:
 
 ```text
 [p]askgpt status
-[p]askgpt model gpt-5.6-luna
-[p]askgpt imagemodel gpt-image-2
+[p]askgpt model gpt-6-luna
+[p]askgpt imagemodel gpt-image-2.6-flare
 ```
 
-Supported text choices are `gpt-5.6-luna`, `gpt-5.6-terra`, and
-`gpt-5.6-sol`. Image generation is restricted to `gpt-image-2` so its output
-can be validated and uploaded safely.
+Supported text choices are `gpt-6-luna`, `gpt-5.6-luna`, `gpt-5.6-terra`, and
+`gpt-5.6-sol`. Image choices are `gpt-image-2.6-flare`, `gpt-image-2.5-flare`,
+and the older `gpt-image-2`. Generated images are validated before upload.
+On upgrade, the previous default models are migrated to GPT-6 Luna and
+GPT-Image-2.6 Flare; other existing selections are preserved.
 
 Ask for an image in a normal mention. The assistant decides whether to use
 the image tool or answer in text based on your request.
